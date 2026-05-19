@@ -1,6 +1,9 @@
 services:
   vpn-proxy:
     build: .
-    network_mode: host
-    restart: unless-stopped
     env_file: .env
+    network_mode: host
+    privileged: true
+    devices:
+      - /dev/ppp:/dev/ppp
+    restart: unless-stopped

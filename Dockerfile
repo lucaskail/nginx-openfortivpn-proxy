@@ -1,6 +1,17 @@
-FROM nginx:alpine
+FROM ubuntu:24.04
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    nginx \
+    libnginx-mod-stream \
+    openfortivpn \
+    ppp \
+    gettext-base \
+    iproute2 \
+    iptables \
+    && rm -rf /var/lib/apt/lists/*
 
 COPY nginx.conf /etc/nginx/nginx.conf.template
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
 
-# envsubst replaces ${DB_HOST} and ${DB_PORT} at container startup
-CMD ["/bin/sh", "-c", "envsubst '${DB_HOST} ${DB_PORT}' < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf && nginx -g 'daemon off;'"]
+ENTRYPOINT ["/entrypoint.sh"]
